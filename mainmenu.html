@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kukuriku | Main Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        /* Tombol Hamburger */
+        .hamburger-btn { 
+            display: none; 
+            background: rgba(255,255,255,0.6); 
+            border: 1.5px solid rgba(255,255,255,0.8); 
+            border-radius: 10px; 
+            padding: 6px 10px; 
+            cursor: pointer; 
+            flex-direction: column; 
+            gap: 4px; 
+            z-index: 1001; 
+        }
+        .hamburger-btn span { 
+            width: 20px; 
+            height: 2px; 
+            background-color: var(--ink, #2C1A0E); 
+            border-radius: 2px; 
+            transition: all 0.3s ease; 
+        }
+
+        /* Backdrop Overlay saat Mobile Menu Terbuka */
+        .overlay { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.4); 
+            backdrop-filter: blur(3px); 
+            z-index: 998; 
+        }
+
+        /* Container Gambar Menu */
+        .img-crop-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .menu-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Aturan Responsif Mobile (Breakpoint 768px) */
+        @media (max-width: 768px) {
+            .navbar { 
+                grid-template-columns: auto 1fr !important; 
+                padding: 0 16px !important; 
+            }
+            .nav-left, .nav-right { 
+                display: none !important; 
+            }
+            .hamburger-btn { 
+                display: flex !important; 
+            }
+            .logo-area { 
+                justify-content: flex-end !important; 
+            }
+            .logo-area span { 
+                font-size: 18px !important; 
+            }
+            
+            .sidebar { 
+                position: fixed !important; 
+                top: 64px !important; 
+                left: 0 !important; 
+                height: calc(100vh - 64px) !important; 
+                transform: translateX(-100%) !important; 
+                width: 260px !important; 
+                box-shadow: 4px 0 20px rgba(0,0,0,0.15) !important; 
+                transition: transform 0.3s ease-in-out !important;
+                z-index: 999 !important;
+            }
+            .sidebar.active { 
+                transform: translateX(0) !important; 
+            }
+            .overlay.active { 
+                display: block !important; 
+            }
+            
+            .main-content { 
+                padding: 20px 16px !important; 
+            }
+            .page-header h1 { 
+                font-size: 1.75rem !important; 
+            }
+            .menu-item {
+                padding: 10px 14px !important;
+                gap: 10px !important;
+            }
+            .menu-item-name {
+                font-size: 13.5px !important;
+            }
+            .menu-item-desc {
+                font-size: 10.5px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-left"><a href="index.html">Beranda</a><a href="#">Menu</a></div>
+        <div class="logo-area"><img src="assets/kukuriku-logo.png" alt="Logo Kukuriku"><span>KUKU-RIKU</span></div>
+        <div class="nav-right"><a href="#">Tentang</a><a href="#">Reservasi</a></div>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="wrapper">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-paper">
+                <p class="sidebar-label">— Jelajahi —</p>
+                <hr class="sidebar-divider">
+                <ul class="sidebar-menu">
+                    <li><a href="index.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Dashboard</a></li>
+                    <li><a href="mainmenu.html" class="active"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Main Menu</a></li>
+                    <li><a href="snackdrink.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></span>Snack & Drink</a></li>                   
+                    <li><a href="ghibliset.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Ghibli Set Menu</a></li>
+                    <li><a href="fasilitas.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Fasilitas</a></li>
+                    <li><a href="contact.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>Contact</a></li>
+                </ul>
+                <img src="assets/chihiro.png" alt="Chihiro" class="sidebar-chihiro">
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>🍽️ Main Menu</h1>
+                <p>Nasi Ayam Kailan — hidangan utama ala Ghibli</p>
+                <div class="header-divider"><span>🌿</span></div>
+            </div>
+
+            <div class="menu-section">
+                <div class="section-title main-menu">🍗 Nasi Chicken Riku</div>
+                <div class="menu-book">
+                    <div class="menu-list">
+                        
+                        <!-- 1. Original -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/menu-original.png" alt="Original" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Original <span class="badge-rec">⭐ Best Seller</span></div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Original with Scramble Egg & Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 26 <span>/ L 30</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Spicy -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/menu-spicy.png" alt="Spicy" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Spicy <span class="badge-rec">⭐ Best Seller</span></div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Spicy with Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 26 <span>/ L 30</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Cheese Sauce -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/menu-cheese.png" alt="Cheese Sauce" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Cheese Sauce</div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Cheese Sauce with Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 27 <span>/ L 31</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Lemon Herbs Blackpepper -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/menu-lemon.png" alt="Lemon Herbs" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Lemon Herbs Blackpepper</div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Lemon Herbs Blackpepper with Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 26 <span>/ L 30</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Sambal Cabe Ijo -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/sambal-cabe-ijo.png" alt="Sambal Cabe Ijo" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Sambal Cabe Ijo <span class="badge-rec">⭐ Rekomendasi</span></div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Geprek with Sambal Cabe Ijo & Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 28 <span>/ L 31</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Sambal Geprek -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/sambal-geprek.png" alt="Sambal Geprek" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Sambal Geprek</div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Geprek with Sambal Korek & Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 28 <span>/ L 31</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                        <!-- 7. Sambal Hitam Madura -->
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/sambal-hitam-madura.png" alt="Sambal Hitam Madura" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Sambal Hitam Madura <span class="badge-rec">⭐ Rekomendasi</span></div>
+                                <div class="menu-item-desc">Nasi Chicken Riku Geprek with Sambal Hitam Madura & Kailan Crispy</div>
+                            </div>
+                            <div class="price-pair">
+                                <div class="p-row">M 28 <span>/ L 31</span></div>
+                                <div class="p-row" style="font-size:9px;color:var(--ink-soft);font-weight:400;">ribu</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="note-box">
+                    <span>📌</span>
+                    <div>
+                        <strong>Ukuran:</strong> <b>Large</b> — Dada Atas, Dada Bawah & Paha Atas &nbsp;|&nbsp; <b>Medium</b> — Sayap & Paha Bawah
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="section-title main-menu">🍱Ala Carte</div>
+                <div class="menu-book">
+                    <div class="menu-list">
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/chicken-riku-only.png" alt="Chicken Riku Only" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Chicken Riku Only</div>
+                                <div class="menu-item-desc">Ayam goreng crispy tanpa nasi</div>
+                            </div>
+                            <div class="menu-item-price">—<span>harga bervariasi</span></div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/nasi-katsu-riku.png" alt="Nasi Katsu" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Nasi Katsu Riku <span class="badge-rec">⭐ Rekomendasi</span></div>
+                            </div>
+                            <div class="menu-item-price">28<span>ribu</span></div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="img-crop-container">
+                                <img src="assets/add-on-nasi-gurih-kailan.png" alt="Add On" class="menu-img">
+                            </div>
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">Add On Nasi Gurih Kailan</div>
+                            </div>
+                            <div class="menu-item-price">+1K<span>tambahan</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        hamburgerBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+    </script>
+</body>
+</html>

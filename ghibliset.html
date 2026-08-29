@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kukuriku | Ghibli Set Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --cream: #F5EDD6; --parchment: #EFE0B8;
+    --wood-light: #A0693A; --wood-mid: #7B4F28; --wood-dark: #4E2E10; --wood-darkest: #2F1A08;
+    --green-ghibli: #3E6B3E; --green-deep: #264726;
+    --red-ghibli: #8C1C13; --rose: #D4687A; --rose-dark: #B8495E;
+    --ink: #2C1A0E; --ink-soft: #5A4A6A;
+    --peach: #F9D8C0; --mint: #B8E4D0; --sky: #C8E6F5; --butter: #F5EAB0; --lavender: #D8C8F0;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 50%, var(--peach) 100%); display: flex; flex-direction: column; min-height: 100vh; width: 100vw; overflow-x: hidden; }
+
+/* Navbar Styles */
+.navbar { height: 64px; background: linear-gradient(135deg, #A8D8EA 0%, #B8E0D0 40%, #F9D0C0 100%); border-bottom: 2px solid rgba(255,255,255,0.6); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 28px; z-index: 1000; flex-shrink: 0; box-shadow: 0 4px 20px rgba(140,180,200,0.35), inset 0 1px 0 rgba(255,255,255,0.8); position: sticky; top: 0; }
+.nav-left { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+.nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.navbar a { color: var(--ink); text-decoration: none; font-family: 'Lora', serif; font-size: 13px; font-style: italic; padding: 5px 15px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.7); background: rgba(255,255,255,0.45); transition: all 0.22s ease; white-space: nowrap; }
+.navbar a:hover { background: rgba(255,255,255,0.75); border-color: rgba(255,255,255,0.9); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(140,180,200,0.3); }
+.logo-area { display: flex; align-items: center; gap: 9px; justify-content: center; }
+.logo-area img { height: 36px; width: auto; object-fit: contain; }
+.logo-area span { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 21px; color: var(--rose-dark); letter-spacing: 2.5px; text-shadow: -1px -1px 0 rgba(255,255,255,0.9), 1px -1px 0 rgba(255,255,255,0.9), -1px 1px 0 rgba(255,255,255,0.9), 1px 1px 0 rgba(255,255,255,0.9); }
+
+/* Hamburger Button */
+.hamburger-btn { display: none; background: rgba(255,255,255,0.6); border: 1.5px solid rgba(255,255,255,0.8); border-radius: 10px; padding: 6px 10px; cursor: pointer; flex-direction: column; gap: 4px; z-index: 1001; }
+.hamburger-btn span { width: 20px; height: 2px; background-color: var(--ink); border-radius: 2px; transition: all 0.3s ease; }
+
+/* Layout Wrapper */
+.wrapper { display: flex; flex: 1; position: relative; }
+.sidebar { width: 252px; background: linear-gradient(160deg, #D8F0E4 0%, #C8E8F8 50%, #F0D8E8 100%); border-right: 2px solid rgba(255,255,255,0.7); display: flex; flex-direction: column; padding: 16px 13px 18px; flex-shrink: 0; position: sticky; top: 64px; height: calc(100vh - 64px); transition: transform 0.3s ease-in-out; z-index: 999; }
+.sidebar::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 18px 18px; pointer-events: none; opacity: 0.6; }
+.sidebar-paper { flex: 1; background: rgba(255,255,255,0.72); border-radius: 18px; border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 8px 24px rgba(140,180,200,0.2), inset 0 2px 8px rgba(200,230,245,0.3); padding: 20px 13px 110px; position: relative; display: flex; flex-direction: column; overflow: hidden; backdrop-filter: blur(10px); }
+.sidebar-paper::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0px, transparent 30px, rgba(180,210,230,0.15) 31px, rgba(180,210,230,0.15) 32px); border-radius: 16px; pointer-events: none; }
+.sidebar-paper::after { content: "🌸 🌿 🌸"; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: 3px; opacity: 0.4; }
+.sidebar-label { font-family: 'Lora', serif; font-style: italic; font-size: 10.5px; color: var(--ink-soft); text-align: center; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; margin-top: 10px; opacity: 0.6; }
+.sidebar-divider { border: none; border-top: 1.5px dashed rgba(140,180,200,0.4); margin-bottom: 12px; }
+.sidebar-menu { list-style: none; }
+.sidebar-menu a { text-decoration: none; color: var(--ink); font-family: 'Lora', serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 12px; margin-bottom: 3px; transition: all 0.22s ease; border: 1.5px solid transparent; }
+.menu-icon { width: 20px; height: 20px; flex-shrink: 0; transition: transform 0.2s ease; display: flex; align-items: center; justify-content: center; }
+.menu-icon svg { width: 16px; height: 16px; }
+.sidebar-menu li:nth-child(1) a:hover, .sidebar-menu li:nth-child(1) a.active { background: linear-gradient(135deg,#A8D8EA,#80C4DD); border-color: rgba(255,255,255,0.8); color: #1A3A4A; }
+.sidebar-menu li:nth-child(2) a:hover, .sidebar-menu li:nth-child(2) a.active { background: linear-gradient(135deg,#F9C8A0,#F0A878); border-color: rgba(255,255,255,0.8); color: #4A2A10; }
+.sidebar-menu li:nth-child(3) a:hover, .sidebar-menu li:nth-child(3) a.active { background: linear-gradient(135deg,#B8E4D0,#88CEB0); border-color: rgba(255,255,255,0.8); color: #1A3A2A; }
+.sidebar-menu li:nth-child(4) a:hover, .sidebar-menu li:nth-child(4) a.active { background: linear-gradient(135deg,#D8C8F0,#B8A0E0); border-color: rgba(255,255,255,0.8); color: #2A1A4A; }
+.sidebar-menu li:nth-child(5) a:hover, .sidebar-menu li:nth-child(5) a.active { background: linear-gradient(135deg,#F0C8D8,#E8A0B8); border-color: rgba(255,255,255,0.8); color: #4A1A2A; }
+.sidebar-menu li:nth-child(6) a:hover, .sidebar-menu li:nth-child(6) a.active { background: linear-gradient(135deg,#F5EAB0,#E8D060); border-color: rgba(255,255,255,0.8); color: #3A2A00; }
+.sidebar-menu a:hover, .sidebar-menu a.active { box-shadow: 0 4px 14px rgba(140,180,200,0.3), inset 0 1px 0 rgba(255,255,255,0.7); transform: translateX(4px); }
+.sidebar-menu a:hover .menu-icon { transform: scale(1.18) rotate(-5deg); }
+.sidebar-chihiro { position: absolute; bottom: 8px; right: 26px; width: 95px; height: auto; z-index: 25; filter: drop-shadow(-2px 4px 8px rgba(140,180,200,0.5)); pointer-events: none; animation: chihiroFloat 4s ease-in-out infinite; }
+@keyframes chihiroFloat { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(0.8deg); } }
+
+/* Main Content Styles */
+.main-content { flex: 1; padding: 32px 40px; overflow-y: auto; }
+.page-header { text-align: center; margin-bottom: 36px; }
+.page-header h1 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.2rem; color: var(--rose-dark); text-shadow: 0 2px 12px rgba(180,100,120,0.2); margin-bottom: 6px; }
+.page-header p { font-family: 'Lora', serif; font-style: italic; font-size: 0.92rem; color: var(--ink-soft); opacity: 0.75; }
+.header-divider { display: flex; align-items: center; gap: 12px; margin: 14px auto 0; max-width: 300px; }
+.header-divider::before, .header-divider::after { content: ""; flex: 1; height: 1.5px; background: linear-gradient(to right, transparent, rgba(180,120,140,0.4), transparent); }
+.header-divider span { font-size: 16px; }
+
+/* Set Card & Grid Styles */
+.set-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 18px; }
+.set-card { position: relative; background: rgba(255,255,255,0.8); border-radius: 18px; border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 6px 24px rgba(140,180,200,0.2); overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease; display: flex; flex-direction: column; }
+.set-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(140,180,200,0.3); }
+
+/* --- Styling khusus untuk Gambar Foto Menu --- */
+.set-card-img { 
+    width: 100%; 
+    height: 160px; 
+    object-fit: cover; 
+    border-bottom: 2px solid rgba(255,255,255,0.8);
+}
+
+.set-card-header { padding: 14px 18px 10px; background: linear-gradient(135deg,rgba(200,230,245,0.5),rgba(255,220,235,0.5)); }
+.set-card-emoji { font-size: 1.8rem; margin-bottom: 4px; display: block; }
+.set-card-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; color: var(--rose-dark); margin-bottom: 3px; }
+.set-card-price { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--green-ghibli); }
+.set-card-body { padding: 12px 18px 14px; flex: 1; display: flex; flex-direction: column; }
+.set-card-desc { font-family: 'Lora', serif; font-style: italic; font-size: 12px; color: var(--ink-soft); line-height: 1.6; margin-bottom: 10px; }
+.set-card-includes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.include-tag { background: rgba(180,220,200,0.4); border: 1px solid rgba(100,180,140,0.3); color: var(--green-deep); font-family: 'Nunito', sans-serif; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+.set-free-badge { display: inline-block; background: linear-gradient(135deg, #F0A8B8, #D8789A); color: white; font-family: 'Nunito', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.8px; padding: 3px 10px; border-radius: 10px; text-transform: uppercase; margin-top: auto; width: fit-content; }
+
+.hero-set { background: linear-gradient(135deg, rgba(200,230,245,0.5), rgba(255,220,235,0.4)); border: 2px solid rgba(255,255,255,0.9); border-radius: 20px; padding: 22px 28px; margin-bottom: 32px; text-align: center; backdrop-filter: blur(10px); }
+.hero-set h2 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.6rem; color: var(--rose-dark); margin-bottom: 6px; }
+.hero-set p { font-family: 'Lora', serif; font-style: italic; font-size: 0.9rem; color: var(--ink-soft); opacity: 0.75; }
+.note-box { background: rgba(245,234,176,0.45); border: 1.5px dashed rgba(180,150,80,0.35); border-radius: 14px; padding: 12px 18px; margin-top: 14px; font-family: 'Lora', serif; font-style: italic; font-size: 12.5px; color: var(--ink-soft); display: flex; align-items: flex-start; gap: 8px; }
+
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); z-index: 998; }
+
+/* Mobile Responsiveness Rules */
+@media (max-width: 768px) {
+    .navbar { grid-template-columns: auto 1fr; padding: 0 16px; }
+    .nav-left, .nav-right { display: none; }
+    .hamburger-btn { display: flex; }
+    .logo-area { justify-content: flex-end; }
+    .logo-area span { font-size: 18px; }
+    
+    .sidebar { position: fixed; top: 64px; left: 0; height: calc(100vh - 64px); transform: translateX(-100%); width: 260px; box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
+    .sidebar.active { transform: translateX(0); }
+    .overlay.active { display: block; }
+    
+    .main-content { padding: 20px 16px; }
+    .page-header h1 { font-size: 1.75rem; }
+    .hero-set { padding: 18px 16px; }
+    .hero-set h2 { font-size: 1.3rem; }
+    .set-menu-grid { grid-template-columns: 1fr; }
+}
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-left"><a href="index.html">Beranda</a><a href="#">Menu</a></div>
+        <div class="logo-area"><img src="assets/kukuriku logo.png" alt="Logo Kukuriku"><span>KUKU-RIKU</span></div>
+        <div class="nav-right"><a href="#">Tentang</a><a href="#">Reservasi</a></div>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="wrapper">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-paper">
+                <p class="sidebar-label">— Jelajahi —</p>
+                <hr class="sidebar-divider">
+                <ul class="sidebar-menu">
+                    <li><a href="index.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Dashboard</a></li>
+                    <li><a href="mainmenu.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Main Menu</a></li>
+                    <li><a href="snackdrink.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></span>Snack & Drink</a></li>
+                    <li><a href="ghibliset.html" class="active"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Ghibli Set Menu</a></li>
+                    <li><a href="fasilitas.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Fasilitas</a></li>
+                    <li><a href="contact.html"><span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>Contact</a></li>
+                </ul>
+                <img src="assets/chihiro.png" alt="Chihiro" class="sidebar-chihiro">
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>✨ Ghibli Set Menu</h1>
+                <p>Paket spesial bertema karakter Ghibli favoritmu</p>
+                <div class="header-divider"><span>🌟</span></div>
+            </div>
+
+            <div class="hero-set">
+                <h2>🎁 FREE Ghibli Stickers!</h2>
+                <p>Setiap pembelian Ghibli Set Menu akan mendapatkan stiker Ghibli gratis ✨</p>
+            </div>
+
+            <div class="set-menu-grid">
+                <!-- Card 1 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/calcifer.jpg" alt="Calcifer Set" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">🔥</span>
+                        <div class="set-card-title">Calcifer Set</div>
+                        <div class="set-card-price">Rp 35.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Set sarapan hangat ala Calcifer si api ajaib dari Howl's Moving Castle. Disajikan di wajan besi kecil yang ikonik!</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🥓 Beef Bacon</span>
+                            <span class="include-tag">🍳 Fried Egg</span>
+                            <span class="include-tag">🍞 Toast Bread</span>
+                            <span class="include-tag">🍪 Ghibli Cookies</span>
+                            <span class="include-tag">🫖 Tea Set</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/bento.jpg" alt="Ghibli Bento" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">🍱</span>
+                        <div class="set-card-title">Ghibli Bento</div>
+                        <div class="set-card-price">Rp 28.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Bento cozy bergaya Ghibli yang menggemaskan, terinspirasi dari adegan makan di film-film Studio Ghibli.</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🌭 Sausage</span>
+                            <span class="include-tag">🥚 Tamago Egg</span>
+                            <span class="include-tag">🥬 Kailan Crispy</span>
+                            <span class="include-tag">🍚 Rice</span>
+                            <span class="include-tag">🌊 Nori</span>
+                            <span class="include-tag">🍪 Ghibli Cookies</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/ponyo-ramen.jpg" alt="Ponyo Ramen" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">🐟</span>
+                        <div class="set-card-title">Ponyo Ramen</div>
+                        <div class="set-card-price">Rp 35.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Ramen hangat terinspirasi Ponyo, si putri duyung mungil yang suka ham & ramen. Disajikan dalam mangkuk cantik bergaya Jepang.</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🍜 Ramen</span>
+                            <span class="include-tag">🥩 Beef</span>
+                            <span class="include-tag">🥚 Egg</span>
+                            <span class="include-tag">🌊 Nori</span>
+                            <span class="include-tag">🍪 Ghibli Cookies</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/arrietty-choco.jpg" alt="Arrietty's Choco Cloud" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">☁️</span>
+                        <div class="set-card-title">Arrietty's Choco Cloud</div>
+                        <div class="set-card-price">Rp 29.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Minuman coklat dreamy ala Arrietty si peminjam kecil. Disajikan dalam cangkir cantik dengan whipped cream menggemaskan.</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🍫 Choco Cloud</span>
+                            <span class="include-tag">🍦 Whipped Cream</span>
+                            <span class="include-tag">🍬 Marshmallow</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/totoro-matcha.jpg" alt="Totoro Corn Matcha" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">🌽</span>
+                        <div class="set-card-title">Totoro Corn Matcha</div>
+                        <div class="set-card-price">Rp 23.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Minuman matcha jagung unik terinspirasi Totoro. Segar, creamy, dan instagramable banget!</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🍵 Matcha</span>
+                            <span class="include-tag">🌽 Corn Cream</span>
+                            <span class="include-tag">🧊 Ice</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="set-card">
+                    <!-- FOTO MENU DITAMBAHKAN DI SINI -->
+                    <img src="assets/malala-choco.jpg" alt="Malala Choco Bites" class="set-card-img">
+                    <div class="set-card-header">
+                        <span class="set-card-emoji">🍫</span>
+                        <div class="set-card-title">Malala Choco Bites</div>
+                        <div class="set-card-price">Rp 26.000</div>
+                    </div>
+                    <div class="set-card-body">
+                        <div class="set-card-desc">Terinspirasi Kiki si penyihir kecil. Gigitan coklat ajaib dengan es krim vanilla caramel yang memanjakan.</div>
+                        <div class="set-card-includes">
+                            <span class="include-tag">🍫 6 Choco Cubes</span>
+                            <span class="include-tag">🍦 Vanilla Ice Cream</span>
+                            <span class="include-tag">🍮 Caramel</span>
+                        </div>
+                        <span class="set-free-badge">🎁 Free Ghibli Stickers</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note-box" style="margin-top:24px;">
+                <span>✨</span>
+                <div>Semua Ghibli Set Menu tersedia untuk <strong>dine-in</strong> dan <strong>online order</strong> melalui <strong>@kukuriku.house</strong></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        hamburgerBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+    </script>
+</body>
+</html>
