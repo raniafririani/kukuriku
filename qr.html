@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kukuriku — Generator QR Meja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">🐔 Generator QR Meja</div>
+  </div>
+</div>
+
+<div class="qr-controls no-print">
+  <div>
+    <label class="field-label">Jumlah meja</label>
+    <input type="number" id="tableCount" class="field-input" value="10" min="1" max="50">
+  </div>
+  <div>
+    <label class="field-label">Base URL order.html</label>
+    <input type="text" id="baseUrl" class="field-input" style="width:320px;" placeholder="https://username.github.io/kukuriku/order.html">
+  </div>
+  <button class="login-btn" style="width:auto; padding:12px 24px;" id="generateBtn">Generate</button>
+  <button class="login-btn" style="width:auto; padding:12px 24px; background:var(--terracotta);" id="printBtn">Print / Simpan PDF</button>
+</div>
+
+<div class="qr-grid" id="qrGrid"></div>
+
+<script>
+// Auto-isi base URL sesuai lokasi file order.html di domain yang sama
+const guessedUrl = window.location.href.replace('qr.html', 'order.html');
+document.getElementById('baseUrl').value = guessedUrl;
+
+function generate(){
+  const count = parseInt(document.getElementById('tableCount').value) || 1;
+  const baseUrl = document.getElementById('baseUrl').value.trim();
+  const grid = document.getElementById('qrGrid');
+  grid.innerHTML = '';
+
+  for (let i = 1; i <= count; i++) {
+    const url = `${baseUrl}?table=${i}`;
+    const card = document.createElement('div');
+    card.className = 'qr-card';
+    card.innerHTML = `<div class="table-label">Meja ${i}</div><div class="qr-canvas" id="qr-${i}"></div><div class="url-text">${url}</div>`;
+    grid.appendChild(card);
+    new QRCode(document.getElementById(`qr-${i}`), {
+      text: url,
+      width: 160,
+      height: 160,
+      colorDark: "#33452E",
+      colorLight: "#ffffff"
+    });
+  }
+}
+
+document.getElementById('generateBtn').onclick = generate;
+document.getElementById('printBtn').onclick = () => window.print();
+
+generate();
+</script>
+</body>
+</html>

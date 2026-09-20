@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kukuriku — Pesan Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="menu-data.js"></script>
+</head>
+<body>
+
+<div id="orderApp">
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand"><span class="egg">🐔</span> KUKU-RIKU</div>
+      <div id="tableChip" class="table-chip">Meja —</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="info">
+      <span id="cartCount">0</span> item
+      <small id="cartTotalMini">Rp 0</small>
+    </div>
+    <button id="openCartBtn">Lihat Pesanan</button>
+  </div>
+
+  <div class="sheet-overlay hidden" id="cartOverlay">
+    <div class="sheet">
+      <button class="close-sheet" id="closeSheetBtn">✕ Tutup</button>
+      <h2>Pesanan Kamu</h2>
+      <div id="cartItemsList"></div>
+      <div class="cart-total-row"><span>Total</span><span id="cartTotalFull">Rp 0</span></div>
+      <textarea class="notes-field" id="orderNotes" placeholder="Catatan untuk dapur (opsional), misal: pedas dikit ya" rows="2"></textarea>
+      <button class="submit-order-btn" id="submitOrderBtn">Pesan Sekarang</button>
+    </div>
+  </div>
+
+  <div id="successScreen" class="success-screen" style="display:none;">
+    <div class="icon">🍃</div>
+    <h1>Pesanan Diterima!</h1>
+    <p>Terima kasih, pesanan kamu sudah masuk ke dapur. Ditunggu ya, Ghibli Lovers 🌿</p>
+    <div class="order-code" id="orderCodeDisplay"></div>
+  </div>
+</div>
+
+<script>
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ---- Ambil nomor meja dari URL: order.html?table=5 ----
+const params = new URLSearchParams(window.location.search);
+const tableNumber = params.get('table');
+const tableChip = document.getElementById('tableChip');
+if (tableNumber) {
+  tableChip.textContent = 'Meja ' + tableNumber;
+} else {
+  tableChip.textContent = '⚠️ Meja tidak terdeteksi';
+  tableChip.classList.add('warn');
+}
+
+// ---- State ----
+let cart = []; // {menuId, name, size, price, qty}
+let activeCategory = Object.keys(MENU)[0];
+
+// ---- Render tabs ----
+const tabsEl = document.getElementById('tabs');
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  Object.keys(MENU).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (cat === activeCategory ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => { activeCategory = cat; renderTabs(); renderMenu(); };
+    tabsEl.appendChild(btn);
+  });
+}
+
+// ---- Render menu grid ----
+const menuGrid = document.getElementById('menuGrid');
+const selectedSize = {}; // menuId -> selected size label
+
+function formatRp(num){
+  return 'Rp ' + num.toLocaleString('id-ID');
+}
+
+function renderMenu(){
+  menuGrid.innerHTML = '';
+  MENU[activeCategory].forEach(item => {
+    const sizeKeys = Object.keys(item.sizes);
+    if (!selectedSize[item.id]) selectedSize[item.id] = sizeKeys[0];
+
+    const card = document.createElement('div');
+    card.className = 'menu-card';
+
+    const img = item.image
+      ? `<img src="${item.image}" alt="${item.name}">`
+      : `<div style="aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-size:2.4rem; background:var(--cream-dim);">🍽️</div>`;
+
+    const sizeButtons = sizeKeys.map(sz => `
+      <button class="size-btn ${selectedSize[item.id] === sz ? 'selected' : ''}" data-menu="${item.id}" data-size="${sz}">
+        ${sz} · ${formatRp(item.sizes[sz])}
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      ${img}
+      <div class="body">
+        ${item.badge ? `<span class="badge">${item.badge}</span>` : ''}
+        <h3>${item.name}</h3>
+        <p class="desc">${item.desc}</p>
+        <div class="size-row">${sizeButtons}</div>
+        <button class="add-btn" data-add="${item.id}">+ Tambah ke Pesanan</button>
+      </div>
+    `;
+    menuGrid.appendChild(card);
+  });
+
+  // size select handlers
+  menuGrid.querySelectorAll('.size-btn').forEach(btn => {
+    btn.onclick = () => {
+      selectedSize[btn.dataset.menu] = btn.dataset.size;
+      renderMenu();
+    };
+  });
+
+  // add to cart handlers
+  menuGrid.querySelectorAll('[data-add]').forEach(btn => {
+    btn.onclick = () => addToCart(btn.dataset.add);
+  });
+}
+
+function addToCart(menuId){
+  const item = Object.values(MENU).flat().find(m => m.id === menuId);
+  const size = selectedSize[menuId];
+  const price = item.sizes[size];
+  const existing = cart.find(c => c.menuId === menuId && c.size === size);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ menuId, name: item.name, size, price, qty: 1 });
+  }
+  updateCartUI();
+}
+
+function changeQty(index, delta){
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+  updateCartUI();
+  renderCartSheet();
+}
+
+function cartTotal(){
+  return cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+}
+function cartCount(){
+  return cart.reduce((sum, c) => sum + c.qty, 0);
+}
+
+const cartBar = document.getElementById('cartBar');
+function updateCartUI(){
+  document.getElementById('cartCount').textContent = cartCount();
+  document.getElementById('cartTotalMini').textContent = formatRp(cartTotal());
+  cartBar.classList.toggle('hidden', cartCount() === 0);
+}
+
+const cartOverlay = document.getElementById('cartOverlay');
+function renderCartSheet(){
+  const list = document.getElementById('cartItemsList');
+  list.innerHTML = '';
+  cart.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `
+      <div>
+        <div><strong>${c.name}</strong></div>
+        <div class="meta">${c.size} · ${formatRp(c.price)}</div>
+      </div>
+      <div class="qty-control">
+        <button data-dec="${i}">−</button>
+        <span>${c.qty}</span>
+        <button data-inc="${i}">+</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('cartTotalFull').textContent = formatRp(cartTotal());
+  list.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => changeQty(+b.dataset.inc, 1));
+  list.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => changeQty(+b.dataset.dec, -1));
+}
+
+document.getElementById('openCartBtn').onclick = () => {
+  renderCartSheet();
+  cartOverlay.classList.remove('hidden');
+};
+document.getElementById('closeSheetBtn').onclick = () => cartOverlay.classList.add('hidden');
+
+document.getElementById('submitOrderBtn').onclick = async () => {
+  if (cart.length === 0) return;
+  if (!tableNumber) {
+    alert('Nomor meja tidak terdeteksi. Silakan scan ulang QR code di meja kamu.');
+    return;
+  }
+  const btn = document.getElementById('submitOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'Mengirim pesanan...';
+
+  const notes = document.getElementById('orderNotes').value.trim();
+  const { data, error } = await supabaseClient.from('orders').insert({
+    table_number: parseInt(tableNumber),
+    items: cart,
+    total_price: cartTotal(),
+    notes: notes || null,
+    status: 'pending'
+  }).select().single();
+
+  btn.disabled = false;
+  btn.textContent = 'Pesan Sekarang';
+
+  if (error) {
+    console.error(error);
+    alert('Gagal mengirim pesanan. Coba lagi ya. (' + error.message + ')');
+    return;
+  }
+
+  cartOverlay.classList.add('hidden');
+  document.getElementById('orderApp').querySelectorAll('.topbar, .tabs, .menu-grid, .cart-bar').forEach(el => el.style.display = 'none');
+  document.getElementById('successScreen').style.display = 'flex';
+  document.getElementById('orderCodeDisplay').textContent = 'Kode: ' + data.id.slice(0, 8).toUpperCase();
+};
+
+renderTabs();
+renderMenu();
+updateCartUI();
+</script>
+</body>
+</html>

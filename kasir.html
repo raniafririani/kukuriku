@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kukuriku — Dashboard Kasir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>🐔 Kasir Kukuriku</h1>
+    <p>Masuk untuk melihat pesanan yang masuk.</p>
+    <label class="field-label">Email</label>
+    <input type="email" id="loginEmail" class="field-input" placeholder="kasir@kukuriku.com">
+    <label class="field-label">Password</label>
+    <input type="password" id="loginPassword" class="field-input" placeholder="••••••••">
+    <div class="error-msg" id="loginError" style="display:none;"></div>
+    <button class="login-btn" id="loginBtn">Masuk</button>
+  </div>
+</div>
+
+<div id="dashboardScreen" style="display:none;">
+  <div class="dash-header">
+    <div class="brand">🐔 Dashboard Kasir</div>
+    <button class="logout-btn" id="logoutBtn">Keluar</button>
+  </div>
+  <div class="status-tabs" id="statusTabs"></div>
+  <div class="orders-grid" id="ordersGrid"></div>
+</div>
+
+<script>
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const loginScreen = document.getElementById('loginScreen');
+const dashboardScreen = document.getElementById('dashboardScreen');
+
+// ---- Cek apakah sudah login ----
+async function checkSession(){
+  const { data } = await supabaseClient.auth.getSession();
+  if (data.session) {
+    showDashboard();
+  } else {
+    loginScreen.style.display = 'flex';
+    dashboardScreen.style.display = 'none';
+  }
+}
+
+document.getElementById('loginBtn').onclick = async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errorEl = document.getElementById('loginError');
+  errorEl.style.display = 'none';
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) {
+    errorEl.textContent = 'Login gagal: ' + error.message;
+    errorEl.style.display = 'block';
+    return;
+  }
+  showDashboard();
+};
+
+document.getElementById('logoutBtn').onclick = async () => {
+  await supabaseClient.auth.signOut();
+  checkSession();
+};
+
+// ---- Dashboard ----
+let allOrders = [];
+let activeStatus = 'pending';
+
+function showDashboard(){
+  loginScreen.style.display = 'none';
+  dashboardScreen.style.display = 'block';
+  renderStatusTabs();
+  loadOrders();
+  subscribeRealtime();
+}
+
+function renderStatusTabs(){
+  const statuses = [
+    { key: 'pending', label: 'Pesanan Baru' },
+    { key: 'processing', label: 'Diproses' },
+    { key: 'done', label: 'Selesai' },
+    { key: 'all', label: 'Semua' }
+  ];
+  const el = document.getElementById('statusTabs');
+  el.innerHTML = '';
+  statuses.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'status-tab' + (activeStatus === s.key ? ' active' : '');
+    btn.textContent = s.label;
+    btn.onclick = () => { activeStatus = s.key; renderStatusTabs(); renderOrders(); };
+    el.appendChild(btn);
+  });
+}
+
+async function loadOrders(){
+  const { data, error } = await supabaseClient
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) {
+    console.error(error);
+    return;
+  }
+  allOrders = data;
+  renderOrders();
+}
+
+function subscribeRealtime(){
+  supabaseClient
+    .channel('orders-realtime')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+      loadOrders();
+    })
+    .subscribe();
+}
+
+function formatRp(num){
+  return 'Rp ' + num.toLocaleString('id-ID');
+}
+function formatTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderOrders(){
+  const grid = document.getElementById('ordersGrid');
+  const filtered = activeStatus === 'all' ? allOrders : allOrders.filter(o => o.status === activeStatus);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Belum ada pesanan di sini 🍃</div>';
+    return;
+  }
+
+  grid.innerHTML = '';
+  filtered.forEach(order => {
+    const card = document.createElement('div');
+    card.className = 'order-card ' + order.status;
+    const itemsHtml = order.items.map(it => `<li>${it.qty}x ${it.name} (${it.size})</li>`).join('');
+
+    let actions = '';
+    if (order.status === 'pending') {
+      actions = `<button class="btn-processing" data-action="processing" data-id="${order.id}">Proses</button>`;
+    } else if (order.status === 'processing') {
+      actions = `<button class="btn-done" data-action="done" data-id="${order.id}">Selesai</button>
+                 <button class="btn-reset" data-action="pending" data-id="${order.id}">Batal</button>`;
+    } else {
+      actions = `<button class="btn-reset" data-action="pending" data-id="${order.id}">Buka Lagi</button>`;
+    }
+
+    card.innerHTML = `
+      <div class="top-row">
+        <span class="table-num">Meja ${order.table_number}</span>
+        <span class="time">${formatTime(order.created_at)}</span>
+      </div>
+      <ul>${itemsHtml}</ul>
+      ${order.notes ? `<div class="notes">📝 ${order.notes}</div>` : ''}
+      <div class="total">${formatRp(order.total_price)}</div>
+      <div class="status-actions">${actions}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('[data-action]').forEach(btn => {
+    btn.onclick = () => updateStatus(btn.dataset.id, btn.dataset.action);
+  });
+}
+
+async function updateStatus(id, newStatus){
+  const { error } = await supabaseClient.from('orders').update({ status: newStatus }).eq('id', id);
+  if (error) {
+    alert('Gagal update status: ' + error.message);
+  }
+}
+
+checkSession();
+</script>
+</body>
+</html>
